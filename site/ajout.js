@@ -1,5 +1,6 @@
 // Règles d'ajout communes au serveur local et au tableau de bord en ligne. Aucune écriture ici.
 const parse = typeof require === 'function' ? require('./parse.js').parseCollection : parseCollection;
+const toSlug = typeof require === 'function' ? require('./parse.js').slug : slug;
 
 const refuse = message => { throw Object.assign(new Error(message), { status: 400 }); };
 
@@ -48,8 +49,22 @@ function buildLine(body) {
   return { sport, line, title, date };
 }
 
+// Logo d'une compétition qui n'en a pas : nouveau fichier logos/<compétition>.<ext> et nouvelle ligne de logos.js.
+function planLogo(logos, { family, edition }, base64) {
+  const ext = imageType(base64);
+  if (!ext) refuse('Logo : seuls les formats JPG, PNG et WebP sont acceptés.');
+  const key = toSlug(family);
+  if (!key) refuse('Logo : le nom de la compétition doit contenir des lettres ou des chiffres.');
+  if ([key, `${key}-${toSlug(edition)}`].some(k => logos.includes(`"${k}":`))) refuse('Cette compétition a déjà un logo.');
+  const end = /\r?\n\};\s*$/;
+  if (!end.test(logos)) refuse('logos.js illisible : ajoutez le logo à la main.');
+  const file = `${key}.${ext}`;
+  return { file, base64, source: logos.replace(end, last => `,\n  "${key}": "${file}"${last}`) };
+}
+
 // Renvoie le nouveau contenu de data.js, l'identifiant de la rencontre et ses captures vérifiées.
-function planMatch(source, body) {
+// logos : contenu de logos.js, utile seulement si body.logo est fourni.
+function planMatch(source, body, logos = '') {
   const { sport, line, title, date } = buildLine(body);
   const images = checkImages(body.images);
 
@@ -57,8 +72,9 @@ function planMatch(source, body) {
   if (!block.test(source)) refuse(`Bloc « ${sport} » introuvable dans data.js.`);
   const next = source.replace(block, (_, start) => `${start}\n${line}\n\``);
   const known = new Set(parse(readBlocks(source)).items.map(i => i.id));
-  const { id } = parse(readBlocks(next)).items.find(i => !known.has(i.id));
-  return { source: next, id, images, message: `Ajout : ${title} (${date})` };
+  const item = parse(readBlocks(next)).items.find(i => !known.has(i.id));
+  const logo = body.logo ? planLogo(logos, item, body.logo) : null;
+  return { source: next, id: item.id, images, logo, message: `Ajout : ${title} (${date})` };
 }
 
 // Remplace la ligne d'une rencontre. Si son identifiant change, oldId dit d'où déplacer ses captures.

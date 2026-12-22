@@ -26,10 +26,15 @@ async function publish(config, kind, fields) {
   const parent = await github(config, `/git/commits/${head}`);
   // data.js est relu dans le dépôt : la page en ligne peut avoir un temps de retard.
   const source = await github(config, `/contents/site/data.js?ref=${head}`, { raw: true });
-  const plan = { match: planner.planMatch, edit: planner.planEdit, captures: planner.planCaptures }[kind](source, fields);
+  const logos = fields.logo ? await github(config, `/contents/site/logos.js?ref=${head}`, { raw: true }) : '';
+  const plan = { match: planner.planMatch, edit: planner.planEdit, captures: planner.planCaptures }[kind](source, fields, logos);
 
   const file = (path, rest) => ({ path, mode: '100644', type: 'blob', ...rest });
   const tree = plan.source ? [file('site/data.js', { content: plan.source })] : [];
+  if (plan.logo) {
+    const blob = await github(config, '/git/blobs', { method: 'POST', body: { content: plan.logo.base64, encoding: 'base64' } });
+    tree.push(file('site/logos.js', { content: plan.logo.source }), file(`site/logos/${plan.logo.file}`, { sha: blob.sha }));
+  }
   const folder = `captures/${plan.id}`;
   const existing = await github(config, `/contents/${folder}?ref=${head}`, { optional: true }) || [];
   if (plan.oldId && plan.oldId !== plan.id) {

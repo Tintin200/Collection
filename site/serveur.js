@@ -35,7 +35,13 @@ function writeData(root, source) {
 }
 
 function addMatch(root, body) {
-  const { source, id, images } = planMatch(readData(root), body);
+  const logosFile = path.join(root, 'site/logos.js');
+  const { source, id, images, logo } = planMatch(readData(root), body, body.logo ? fs.readFileSync(logosFile, 'utf8') : '');
+  if (logo) {
+    fs.mkdirSync(path.join(root, 'site/logos'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'site/logos', logo.file), Buffer.from(logo.base64, 'base64'));
+    fs.writeFileSync(logosFile, logo.source);
+  }
   writeData(root, source);
   writeImages(root, id, images);
   return { id };

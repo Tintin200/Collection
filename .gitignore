@@ -1,6 +1,8 @@
 # Tout est ignoré, sauf le site : l'Excel et les brouillons ne sont jamais publiés.
 /*
 !/.gitignore
+!/README.md
+!/docs/
 !/index.html
 !/Admin.cmd
 !/DEPLOIEMENT.md

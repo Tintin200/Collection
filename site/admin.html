@@ -37,6 +37,7 @@
       <label>Taille <span class="size"><input name="size" inputmode="decimal" placeholder="2,74" pattern="\d+([.,]\d+)?"><select name="unit" aria-label="Unité"><option>Go</option><option>Mo</option></select></span></label>
       <label>Résultat <input name="result" placeholder="facultatif"></label>
       <label class="wide">Remarques <input name="remark" placeholder="Multi-Langue, mi-temps manquante…"></label>
+      <label class="wide logo" hidden>Logo de la compétition (nouvelle compétition, facultatif) <input name="logo" type="file" accept="image/jpeg,image/png,image/webp"></label>
       <fieldset class="wide"><legend>Captures (facultatives)</legend></fieldset>
       <button class="pill dark" type="submit">Ajouter la rencontre</button>
     </form>
@@ -61,6 +62,7 @@
 
   <script src="data.js"></script>
   <script src="parse.js"></script>
+  <script src="logos.js"></script>
   <script src="ajout.js"></script>
   <script src="github.js"></script>
   <script src="admin-ui.js"></script>

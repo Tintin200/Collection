@@ -46,6 +46,7 @@ const { addMatch, editMatch } = require('./serveur.js');
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'archives-'));
 fs.mkdirSync(path.join(root, 'site'));
 fs.copyFileSync(__dirname + '/data.js', path.join(root, 'site/data.js'));
+fs.copyFileSync(__dirname + '/logos.js', path.join(root, 'site/logos.js'));
 const png = Buffer.from('89504e470d0a1a0a00', 'hex').toString('base64');
 const entry = { sport: 'football', competition: 'Coupe du Monde 2026', date: '2026', title: 'France - Brésil', channel: 'TF1', size: '2.5', unit: 'Go', images: { 1: png } };
 const { id } = addMatch(root, entry);
@@ -76,6 +77,15 @@ const beforeRefusal = fs.readFileSync(path.join(root, 'site/data.js'), 'utf8');
 assert.throws(() => editMatch(root, { ...entry, id: '2026-a-b', title: 'C - D' }), /autre rencontre/);
 assert.throws(() => editMatch(root, { ...entry, id: 'inconnu' }), /inconnue/);
 assert.strictEqual(fs.readFileSync(path.join(root, 'site/data.js'), 'utf8'), beforeRefusal);
+
+// Logo d'une nouvelle compétition : fichier et ligne de logos.js, puis refusé si la compétition en a déjà un.
+addMatch(root, { ...entry, competition: 'Coupe Test 2027, finale', logo: png });
+const logosAfter = new Function(fs.readFileSync(path.join(root, 'site/logos.js'), 'utf8') + ';return LOGOS')();
+assert.strictEqual(logosAfter['coupe-test'], 'coupe-test.png');
+assert.ok(fs.existsSync(path.join(root, 'site/logos/coupe-test.png')));
+for (const bad of [{ competition: 'Coupe Test 2028' }, { competition: 'Ligue 1' }, { competition: 'Autre Coupe', logo: 'aGVsbG8=' }]) {
+  assert.throws(() => addMatch(root, { ...entry, logo: png, ...bad }), /logo|Logo/);
+}
 fs.rmSync(root, { recursive: true, force: true });
 
 // Publication GitHub, avec une fausse API : rien ne sort sur le réseau.
@@ -88,6 +98,7 @@ global.fetch = async (url, { method, body }) => {
   calls.push([route, body && JSON.parse(body)]);
   if (route.startsWith('GET /git/ref/')) return answer(200, { object: { sha: 'head' } });
   if (route.startsWith('GET /git/commits/')) return answer(200, { tree: { sha: 'base' } });
+  if (route.startsWith('GET /contents/site/logos.js')) return answer(200, fs.readFileSync(__dirname + '/logos.js', 'utf8'));
   if (route.startsWith('GET /contents/site/data.js')) return answer(200, fs.readFileSync(__dirname + '/data.js', 'utf8'));
   if (route.includes('quart')) return answer(404, {});
   if (route.startsWith('GET /contents/captures/')) return answer(200, [{ name: '1.jpg', sha: 'a' }, { name: '2.jpg', sha: 'b' }]);
@@ -104,6 +115,12 @@ global.fetch = async (url, { method, body }) => {
   calls.length = 0;
   await assert.rejects(publish(config, 'match', { ...entry, title: 'a`b' }));
   assert.ok(calls.every(([route]) => route.startsWith('GET')));
+  // Logo envoyé avec la rencontre, dans le même commit.
+  calls.length = 0;
+  await publish(config, 'match', { ...entry, competition: 'Coupe Test', logo: png });
+  const withLogo = calls.find(([route]) => route === 'POST /git/trees')[1].tree;
+  assert.ok(withLogo.some(f => f.path === 'site/logos.js' && f.content.includes('"coupe-test": "coupe-test.png"')));
+  assert.ok(withLogo.some(f => f.path === 'site/logos/coupe-test.png' && f.sha === 'new'));
   // Modification qui change l'identifiant : les captures sont déplacées dans le même commit.
   calls.length = 0;
   const quart = { sport: 'football', competition: 'Coupe du Monde 2014', date: '2014', title: 'Pays Bas - Costa Rica (quart)', channel: 'Bein Sports 1', size: '6,07', unit: 'Go' };

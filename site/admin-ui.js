@@ -59,8 +59,21 @@ for (const i of items) {
 }
 $('#matches').append(...[...labels.keys()].map(option));
 
+// Le champ logo n'apparaît que pour une compétition (ou édition) sans logo, avec les mêmes règles que le site.
+const hasLogo = (competition, date) => {
+  const probe = parseCollection({ x: `${date};${competition};x` }).items[0];
+  const family = slug(familyOf(competition));
+  return Boolean(LOGOS[family] || (probe && LOGOS[`${family}-${slug(probe.edition)}`]));
+};
+function toggleLogo() {
+  const { competition, date } = $('#add').elements;
+  $('#add .logo').hidden = !competition.value.trim() || hasLogo(competition.value.trim(), date.value.trim());
+}
+$('#add').elements.competition.addEventListener('input', toggleLogo);
+$('#add').elements.date.addEventListener('input', toggleLogo);
+
 // Le formulaire de modification reprend les champs de l'ajout, sans les captures.
-for (const field of $('#add').querySelectorAll(':scope > label')) $('#edit > button').before(field.cloneNode(true));
+for (const field of $('#add').querySelectorAll(':scope > label:not(.logo)')) $('#edit > button').before(field.cloneNode(true));
 $('#edit').elements.match.oninput = e => {
   const item = items.find(i => i.id === labels.get(e.target.value));
   if (!item) return;
@@ -103,6 +116,8 @@ async function send(form, kind, fields) {
       if (file) images[n] = await toBase64(file);
     }
     const body = { ...fields, images };
+    const logo = form.elements.logo?.files[0];
+    if (logo) body.logo = await toBase64(logo);
     let result;
     if (local) {
       const response = await fetch(`/api/${kind}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -114,8 +129,12 @@ async function send(form, kind, fields) {
     message.textContent = local ? 'Enregistré. ' : 'Enregistré. En ligne dans une à deux minutes. ';
     message.append(Object.assign(document.createElement('a'), { href: `index.html#/match/${result.id}`, textContent: 'Voir la fiche ↗' }));
     // La saisie reste en cas d'erreur ; elle n'est vidée qu'après réussite.
+    // La nouvelle compétition est proposée tout de suite, sans recharger la page.
+    if (fields.competition && ![...$('#competitions').options].some(o => o.value === fields.competition)) $('#competitions').append(option(fields.competition));
+    if (body.logo) LOGOS[slug(familyOf(fields.competition))] = 'envoyé';
     if (kind === 'edit') form.reset();
     else for (const input of form.querySelectorAll('input')) if (!['competition', 'date', 'channel'].includes(input.name)) input.value = '';
+    toggleLogo();
   } catch (error) {
     message.textContent = error.message;
   } finally {
@@ -126,7 +145,7 @@ async function send(form, kind, fields) {
 
 $('#add').onsubmit = e => {
   e.preventDefault();
-  const fields = Object.fromEntries([...new FormData(e.target)].filter(([name]) => !name.startsWith('shot')));
+  const fields = Object.fromEntries([...new FormData(e.target)].filter(([name]) => !name.startsWith('shot') && name !== 'logo'));
   send(e.target, 'match', fields);
 };
 $('#edit').onsubmit = e => {

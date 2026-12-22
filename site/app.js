@@ -30,7 +30,6 @@ const when = i => i.date.length !== 10 ? `${t('season')} ${i.date}`
   : new Date(i.date).toLocaleDateString(LOCALES[lang], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 // Logo officiel de l'édition s'il existe, sinon celui de la compétition (voir logos.js).
-const slug = text => normalize(text).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function emblem(family, edition = '') {
   const file = LOGOS[`${slug(family)}-${slug(edition)}`] || LOGOS[slug(family)];
   return file ? el('div', { className: 'emblem' }, el('img', { src: `logos/${file}`, alt: '', loading: 'lazy' })) : null;
