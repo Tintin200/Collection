@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Les Archives du direct</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;800&family=Playfair+Display:ital@0;1&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script src="prefs.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="#/" data-i18n-label="home">▶</a>
+    <nav data-i18n-label="mainNav">
+      <a href="#/football" data-i18n="footballLabel">Football</a>
+      <a href="#/f1" data-i18n="f1Label">Formule 1</a>
+      <a href="#/baseball" data-i18n="baseballLabel">Baseball</a>
+      <a href="#/recherche" data-i18n="search">Recherche</a>
+    </nav>
+    <div class="tools">
+      <a id="admin-link" class="pill" href="admin.html" hidden>Admin</a>
+      <select id="lang" class="pill" data-i18n-label="language"><option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option></select>
+      <button id="theme" class="pill" type="button" data-i18n-label="darkMode">☾</button>
+    </div>
+  </header>
+  <p id="errors" role="alert" hidden></p>
+  <main id="page" tabindex="-1"></main>
+  <footer>
+    <p class="big" data-i18n="footerBig"></p>
+    <p data-i18n="footerSmall"></p>
+  </footer>
+  <dialog id="zoom" data-i18n-label="zoomed"><form method="dialog"><button class="pill dark" data-i18n="close">Fermer</button></form><img alt=""></dialog>
+
+  <script src="data.js"></script>
+  <script src="parse.js"></script>
+  <script src="i18n.js"></script>
+  <script src="logos.js"></script>
+  <script src="anim.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

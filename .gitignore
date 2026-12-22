@@ -1,0 +1,11 @@
+# Tout est ignoré, sauf le site : l'Excel et les brouillons ne sont jamais publiés.
+/*
+!/.gitignore
+!/index.html
+!/Admin.cmd
+!/DEPLOIEMENT.md
+!/site/
+!/captures/
+/site/probleme*
+*.bak
+*.tmp

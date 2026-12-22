@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <!-- La clé GitHub vit dans ce navigateur : seuls les scripts du site s'exécutent ici. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+  <title>Tableau de bord — Les Archives du direct</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script src="prefs.js"></script>
+</head>
+<body>
+  <main class="block admin">
+    <a class="pill" href="index.html">← Voir le site</a>
+    <h1>Tableau de bord</h1>
+    <form id="login" hidden>
+      <label>Dépôt GitHub <input name="repo" required placeholder="compte/nom-du-depot" pattern="[\w.\-]+/[\w.\-]+" autocomplete="username"></label>
+      <label>Branche <input name="branch" required value="main" pattern="[\w.\-]+"></label>
+      <label>Clé d’accès <input name="token" type="password" required autocomplete="current-password"></label>
+      <button class="pill dark" type="submit">Se connecter</button>
+    </form>
+    <p id="session" hidden><span></span> <button id="logout" class="pill" type="button">Oublier la clé sur ce navigateur</button></p>
+    <p id="login-message" role="status"></p>
+    <div id="dashboard" hidden>
+    <dl id="stats"></dl>
+
+    <h2>Ajouter une rencontre</h2>
+    <form id="add">
+      <label>Sport
+        <select name="sport"><option value="football">Football</option><option value="f1">Formule 1</option><option value="baseball">Baseball</option></select></label>
+      <label>Compétition <input name="competition" list="competitions" required placeholder="Coupe du Monde 2026"></label>
+      <label>Saison ou date <input name="date" required placeholder="2026, 2025-2026 ou 2026-06-14" pattern="\d{4}(-\d{4}|-\d{2}-\d{2})?"></label>
+      <label class="wide">Affiche <input name="title" required placeholder="France - Brésil, ou Grand Prix de Monaco"></label>
+      <label>Chaîne <input name="channel" placeholder="TF1"></label>
+      <label>Taille <span class="size"><input name="size" inputmode="decimal" placeholder="2,74" pattern="\d+([.,]\d+)?"><select name="unit" aria-label="Unité"><option>Go</option><option>Mo</option></select></span></label>
+      <label>Résultat <input name="result" placeholder="facultatif"></label>
+      <label class="wide">Remarques <input name="remark" placeholder="Multi-Langue, mi-temps manquante…"></label>
+      <fieldset class="wide"><legend>Captures (facultatives)</legend></fieldset>
+      <button class="pill dark" type="submit">Ajouter la rencontre</button>
+    </form>
+    <datalist id="competitions"></datalist>
+
+    <h2>Ajouter des captures à une rencontre</h2>
+    <form id="shots">
+      <label class="wide">Rencontre <input name="match" list="matches" required placeholder="Tapez une équipe ou une année"></label>
+      <fieldset class="wide"><legend>Captures (celles choisies remplacent les anciennes)</legend></fieldset>
+      <button class="pill dark" type="submit">Enregistrer les captures</button>
+    </form>
+    <datalist id="matches"></datalist>
+    <p id="message" role="status"></p>
+    </div>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="parse.js"></script>
+  <script src="ajout.js"></script>
+  <script src="github.js"></script>
+  <script src="admin-ui.js"></script>
+</body>
+</html>
