@@ -2,6 +2,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const { parseCollection, normalize } = require('./parse.js');
+const { readBlocks } = require('./ajout.js');
 
 const r = parseCollection({ f1: '2000-01-02;C;A;R\n\n2001-02-30;C;A\nabc;C;A\n2002-01-01;C;B;R;n1;n2' });
 assert.deepStrictEqual(r.items.map(i => i.date), ['2002-01-01', '2000-01-02']);
@@ -41,7 +42,7 @@ const ed = parseCollection({ football: '2025;Qualifiers African WC 2026;A – B\
 assert.deepStrictEqual(ed.map(i => i.edition), ['2026', '2024-2025']);
 
 const os = require('os'), path = require('path');
-const { addMatch } = require('./serveur.js');
+const { addMatch, editMatch } = require('./serveur.js');
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'archives-'));
 fs.mkdirSync(path.join(root, 'site'));
 fs.copyFileSync(__dirname + '/data.js', path.join(root, 'site/data.js'));
@@ -57,6 +58,24 @@ for (const bad of [{ title: 'a`+process.exit()+`' }, { title: '${1}' }, { channe
   assert.throws(() => addMatch(root, { ...entry, ...bad }));
 }
 assert.strictEqual(fs.readFileSync(path.join(root, 'site/data.js'), 'utf8'), saved);
+
+// Modification : deux lignes identiques sont refusées, une autre ligne est remplacée sur place.
+assert.throws(() => editMatch(root, { ...entry, id: '2026-france-bresil', title: 'France - Italie' }), /double/);
+addMatch(root, { ...entry, title: 'Espagne - Italie' });
+assert.strictEqual(editMatch(root, { ...entry, id: '2026-espagne-italie', title: 'Espagne - Italie', channel: 'M6' }).id, '2026-espagne-italie');
+assert.ok(fs.readFileSync(path.join(root, 'site/data.js'), 'utf8').includes('\n2026;Coupe du Monde 2026;Espagne – Italie;;M6 · 2,5 Go\n'));
+// Nouvelle affiche et nouveau sport : la ligne change de bloc, les captures suivent.
+assert.strictEqual(editMatch(root, { ...entry, id: '2026-espagne-italie', sport: 'f1', title: 'Espagne - Portugal' }).id, '2026-espagne-portugal');
+assert.ok(fs.existsSync(path.join(root, 'captures/2026-espagne-portugal/1.png')) && !fs.existsSync(path.join(root, 'captures/2026-espagne-italie')));
+const edited = parseCollection(readBlocks(fs.readFileSync(path.join(root, 'site/data.js'), 'utf8'))).items.find(i => i.id === '2026-espagne-portugal');
+assert.strictEqual(edited.sport, 'f1');
+// Renommer A – B décalerait l'identifiant de son homonyme A – B-2 : refusé, rien n'est écrit.
+addMatch(root, { ...entry, title: 'A - B', images: {} });
+addMatch(root, { ...entry, title: 'A - B', channel: 'M6', images: {} });
+const beforeRefusal = fs.readFileSync(path.join(root, 'site/data.js'), 'utf8');
+assert.throws(() => editMatch(root, { ...entry, id: '2026-a-b', title: 'C - D' }), /autre rencontre/);
+assert.throws(() => editMatch(root, { ...entry, id: 'inconnu' }), /inconnue/);
+assert.strictEqual(fs.readFileSync(path.join(root, 'site/data.js'), 'utf8'), beforeRefusal);
 fs.rmSync(root, { recursive: true, force: true });
 
 // Publication GitHub, avec une fausse API : rien ne sort sur le réseau.
@@ -70,7 +89,8 @@ global.fetch = async (url, { method, body }) => {
   if (route.startsWith('GET /git/ref/')) return answer(200, { object: { sha: 'head' } });
   if (route.startsWith('GET /git/commits/')) return answer(200, { tree: { sha: 'base' } });
   if (route.startsWith('GET /contents/site/data.js')) return answer(200, fs.readFileSync(__dirname + '/data.js', 'utf8'));
-  if (route.startsWith('GET /contents/captures/')) return answer(200, [{ name: '1.jpg' }, { name: '2.jpg' }]);
+  if (route.includes('quart')) return answer(404, {});
+  if (route.startsWith('GET /contents/captures/')) return answer(200, [{ name: '1.jpg', sha: 'a' }, { name: '2.jpg', sha: 'b' }]);
   if (route.startsWith('PATCH')) return answer(refStatus, {});
   return answer(201, { sha: 'new' });
 };
@@ -84,6 +104,15 @@ global.fetch = async (url, { method, body }) => {
   calls.length = 0;
   await assert.rejects(publish(config, 'match', { ...entry, title: 'a`b' }));
   assert.ok(calls.every(([route]) => route.startsWith('GET')));
+  // Modification qui change l'identifiant : les captures sont déplacées dans le même commit.
+  calls.length = 0;
+  const quart = { sport: 'football', competition: 'Coupe du Monde 2014', date: '2014', title: 'Pays Bas - Costa Rica (quart)', channel: 'Bein Sports 1', size: '6,07', unit: 'Go' };
+  assert.strictEqual((await publish(config, 'edit', { ...quart, id: '2014-pays-bas-costa-rica' })).id, '2014-pays-bas-costa-rica-quart');
+  const moves = calls.find(([route]) => route === 'POST /git/trees')[1].tree;
+  assert.match(moves[0].content, /\n2014;Coupe du Monde 2014;Pays Bas – Costa Rica \(quart\);;Bein Sports 1 · 6,07 Go\r?\n/);
+  assert.deepStrictEqual(moves.slice(1).map(f => [f.path, f.sha]), [
+    ['captures/2014-pays-bas-costa-rica-quart/1.jpg', 'a'], ['captures/2014-pays-bas-costa-rica/1.jpg', null],
+    ['captures/2014-pays-bas-costa-rica-quart/2.jpg', 'b'], ['captures/2014-pays-bas-costa-rica/2.jpg', null]]);
   refStatus = 422;
   await assert.rejects(publish(config, 'match', entry), /a changé/);
   console.log('OK');

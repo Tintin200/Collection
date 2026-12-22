@@ -16,7 +16,7 @@ function parseCollection(collection) {
         const family = competition.split(',')[0].replace(/\s+\d{4}$/, '');
         // Édition : l'année du nom (« Euro 2008 »), sinon la saison.
         const edition = competition.split(',')[0].match(/\d{4}$/)?.[0] || (date.length === 10 ? date.slice(0, 4) : date);
-        items.push({ id: n > 1 ? `${base}-${n}` : base, sport, date, year: +date.slice(0, 4), season: date.length === 10 ? date.slice(0, 4) : date, competition, family, edition, title, result: result || '', note: note.join(' ; ') });
+        items.push({ id: n > 1 ? `${base}-${n}` : base, sport, date, year: +date.slice(0, 4), season: date.length === 10 ? date.slice(0, 4) : date, competition, family, edition, title, result: result || '', note: note.join(' ; '), line });
       }
     }
   }

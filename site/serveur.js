@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
-const { planMatch, planCaptures } = require('./ajout.js');
+const { planMatch, planCaptures, planEdit } = require('./ajout.js');
 
 const ROOT = path.join(__dirname, '..');
 const PORT = 4310;
@@ -27,13 +27,27 @@ function addCaptures(root, body) {
   return { id };
 }
 
-function addMatch(root, body) {
-  const { source, id, images } = planMatch(readData(root), body);
+function writeData(root, source) {
   const file = dataFile(root);
   fs.copyFileSync(file, `${file}.bak`);
   fs.writeFileSync(`${file}.tmp`, source);
   fs.renameSync(`${file}.tmp`, file);
+}
+
+function addMatch(root, body) {
+  const { source, id, images } = planMatch(readData(root), body);
+  writeData(root, source);
   writeImages(root, id, images);
+  return { id };
+}
+
+function editMatch(root, body) {
+  const { source, id, oldId } = planEdit(readData(root), body);
+  const from = path.join(root, 'captures', oldId), to = path.join(root, 'captures', id);
+  const move = id !== oldId && fs.existsSync(from);
+  if (move && fs.existsSync(to)) throw Object.assign(new Error(`Le dossier captures/${id} existe déjà : rien n’a été modifié.`), { status: 409 });
+  writeData(root, source);
+  if (move) fs.renameSync(from, to);
   return { id };
 }
 
@@ -48,7 +62,7 @@ function serve(req, res) {
   if (req.method === 'POST') {
     // Seule la page servie ici peut écrire : un autre site ouvert dans le navigateur est refusé.
     if (req.headers.origin !== `http://${req.headers.host}` || req.headers['content-type'] !== 'application/json') return send(403, '{}');
-    const action = { '/api/match': addMatch, '/api/captures': addCaptures }[req.url];
+    const action = { '/api/match': addMatch, '/api/edit': editMatch, '/api/captures': addCaptures }[req.url];
     if (!action) return send(404, '{}');
     const chunks = [];
     let length = 0;
@@ -79,4 +93,4 @@ function serve(req, res) {
 if (require.main === module) {
   http.createServer(serve).listen(PORT, '127.0.0.1', () => console.log(`Tableau de bord : http://localhost:${PORT}  (Ctrl+C pour arrêter)`));
 }
-module.exports = { addMatch, addCaptures };
+module.exports = { addMatch, editMatch, addCaptures };

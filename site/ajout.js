@@ -33,8 +33,8 @@ const checkImages = (images = {}) => Object.entries(images).map(([slot, base64])
   return { slot, base64, ext };
 });
 
-// Renvoie le nouveau contenu de data.js, l'identifiant de la rencontre et ses captures vérifiées.
-function planMatch(source, body) {
+// Vérifie les champs du formulaire et les met en ligne de data.js.
+function buildLine(body) {
   const { sport } = body;
   if (!['football', 'f1', 'baseball'].includes(sport)) refuse('Sport inconnu.');
   const date = clean(body.date, 'Saison ou date', true);
@@ -44,8 +44,14 @@ function planMatch(source, body) {
   if (size && !/^\d+([.,]\d+)?$/.test(size)) refuse('Taille : un nombre, par exemple 2,74.');
   const note = [clean(body.channel, 'Chaîne'), size && `${size.replace('.', ',')} ${body.unit === 'Mo' ? 'Mo' : 'Go'}`, clean(body.remark, 'Remarques')].filter(Boolean).join(' · ');
   const line = [date, competition, title, clean(body.result, 'Résultat'), note].join(';');
-  const images = checkImages(body.images);
   if (parse({ [sport]: line }).errors.length) refuse('Saison ou date invalide : 2026, 2025-2026 ou 2026-06-14.');
+  return { sport, line, title, date };
+}
+
+// Renvoie le nouveau contenu de data.js, l'identifiant de la rencontre et ses captures vérifiées.
+function planMatch(source, body) {
+  const { sport, line, title, date } = buildLine(body);
+  const images = checkImages(body.images);
 
   const block = new RegExp(`(\\n\\s*${sport}: \`[^\`]*?)\\r?\\n\``);
   if (!block.test(source)) refuse(`Bloc « ${sport} » introuvable dans data.js.`);
@@ -55,6 +61,30 @@ function planMatch(source, body) {
   return { source: next, id, images, message: `Ajout : ${title} (${date})` };
 }
 
+// Remplace la ligne d'une rencontre. Si son identifiant change, oldId dit d'où déplacer ses captures.
+function planEdit(source, body) {
+  const before = parse(readBlocks(source)).items;
+  const old = before.find(i => i.id === body.id);
+  if (!old) refuse('Rencontre inconnue : rechargez la page.');
+  const lines = source.split('\n');
+  const at = lines.flatMap((l, n) => l.trim() === old.line ? [n] : []);
+  if (at.length !== 1) refuse('Cette ligne existe en double dans data.js : modifiez-la à la main.');
+  let next;
+  if (body.sport === old.sport) {
+    lines[at[0]] = buildLine(body).line + (lines[at[0]].endsWith('\r') ? '\r' : '');
+    next = lines.join('\n');
+  } else {
+    lines.splice(at[0], 1);
+    next = planMatch(lines.join('\n'), body).source;
+  }
+  // Les autres identifiants (dossiers de captures) ne doivent pas bouger.
+  const others = new Set(before.map(i => i.id).filter(id => id !== old.id));
+  const after = parse(readBlocks(next)).items.map(i => i.id);
+  const fresh = after.filter(id => !others.has(id));
+  if (after.length !== before.length || fresh.length !== 1) refuse('Cette modification changerait l’identifiant d’une autre rencontre : modifiez data.js à la main.');
+  return { source: next, id: fresh[0], oldId: old.id, images: [], message: `Modification : ${old.id}` };
+}
+
 function planCaptures(source, { id, images }) {
   if (!parse(readBlocks(source)).items.some(i => i.id === id)) refuse('Rencontre inconnue.');
   const checked = checkImages(images);
@@ -62,4 +92,4 @@ function planCaptures(source, { id, images }) {
   return { id, images: checked, message: `Captures : ${id}` };
 }
 
-if (typeof module !== 'undefined') module.exports = { readBlocks, planMatch, planCaptures };
+if (typeof module !== 'undefined') module.exports = { readBlocks, planMatch, planCaptures, planEdit };

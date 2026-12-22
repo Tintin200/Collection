@@ -59,6 +59,23 @@ for (const i of items) {
 }
 $('#matches').append(...[...labels.keys()].map(option));
 
+// Le formulaire de modification reprend les champs de l'ajout, sans les captures.
+for (const field of $('#add').querySelectorAll(':scope > label')) $('#edit > button').before(field.cloneNode(true));
+$('#edit').elements.match.oninput = e => {
+  const item = items.find(i => i.id === labels.get(e.target.value));
+  if (!item) return;
+  // La note a été écrite « chaîne · taille · remarques » par l'ajout ; chaque partie est facultative.
+  const parts = item.note ? item.note.split(' · ') : [];
+  const s = parts.findIndex(p => /^\d+(,\d+)? (Go|Mo)$/.test(p));
+  const [size, unit] = s >= 0 ? parts[s].split(' ') : ['', 'Go'];
+  const values = {
+    sport: item.sport, competition: item.competition, date: item.date, title: item.title, result: item.result, size, unit,
+    channel: s >= 0 ? parts.slice(0, s).join(' · ') : parts[0] || '',
+    remark: parts.slice(s >= 0 ? s + 1 : 1).join(' · '),
+  };
+  for (const [name, value] of Object.entries(values)) e.target.form.elements[name].value = value;
+};
+
 for (const fieldset of document.querySelectorAll('fieldset')) {
   for (let n = 1; n <= 4; n++) {
     const label = document.createElement('label');
@@ -82,7 +99,7 @@ async function send(form, kind, fields) {
   try {
     const images = {};
     for (let n = 1; n <= 4; n++) {
-      const file = form.elements[`shot${n}`].files[0];
+      const file = form.elements[`shot${n}`]?.files[0];
       if (file) images[n] = await toBase64(file);
     }
     const body = { ...fields, images };
@@ -97,7 +114,8 @@ async function send(form, kind, fields) {
     message.textContent = local ? 'Enregistré. ' : 'Enregistré. En ligne dans une à deux minutes. ';
     message.append(Object.assign(document.createElement('a'), { href: `index.html#/match/${result.id}`, textContent: 'Voir la fiche ↗' }));
     // La saisie reste en cas d'erreur ; elle n'est vidée qu'après réussite.
-    for (const input of form.querySelectorAll('input')) if (!['competition', 'date', 'channel'].includes(input.name)) input.value = '';
+    if (kind === 'edit') form.reset();
+    else for (const input of form.querySelectorAll('input')) if (!['competition', 'date', 'channel'].includes(input.name)) input.value = '';
   } catch (error) {
     message.textContent = error.message;
   } finally {
@@ -110,6 +128,13 @@ $('#add').onsubmit = e => {
   e.preventDefault();
   const fields = Object.fromEntries([...new FormData(e.target)].filter(([name]) => !name.startsWith('shot')));
   send(e.target, 'match', fields);
+};
+$('#edit').onsubmit = e => {
+  e.preventDefault();
+  const { match, ...fields } = Object.fromEntries(new FormData(e.target));
+  const id = labels.get(match);
+  if (!id) $('#message').textContent = 'Choisissez une rencontre dans la liste.';
+  else send(e.target, 'edit', { ...fields, id });
 };
 $('#shots').onsubmit = e => {
   e.preventDefault();
