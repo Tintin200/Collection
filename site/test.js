@@ -78,6 +78,9 @@ assert.throws(() => editMatch(root, { ...entry, id: '2026-a-b', title: 'C - D' }
 assert.throws(() => editMatch(root, { ...entry, id: 'inconnu' }), /inconnue/);
 assert.strictEqual(fs.readFileSync(path.join(root, 'site/data.js'), 'utf8'), beforeRefusal);
 
+// Les blocs F1 et baseball peuvent être vides : l'ajout y fonctionne quand même.
+for (const sport of ['f1', 'baseball']) assert.strictEqual(addMatch(root, { ...entry, sport, title: `Test ${sport}`, images: {} }).id, `2026-test-${sport}`);
+
 // Logo d'une nouvelle compétition : fichier et ligne de logos.js, puis refusé si la compétition en a déjà un.
 addMatch(root, { ...entry, competition: 'Coupe Test 2027, finale', logo: png });
 const logosAfter = new Function(fs.readFileSync(path.join(root, 'site/logos.js'), 'utf8') + ';return LOGOS')();

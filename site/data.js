@@ -1,6 +1,6 @@
 // TA COLLECTION. Une ligne par enregistrement, champs séparés par des points-virgules :
 // date (AAAA-MM-JJ) ou saison (2024 ou 2024-2025) ; compétition ; affiche ; résultat ; note (facultative)
-// Football : importé du fichier Excel. F1 et baseball : encore des EXEMPLES à remplacer.
+// Football : importé du fichier Excel. F1 et baseball : vides, à remplir depuis le tableau de bord.
 
 const COLLECTION = {
   football: `
@@ -130,17 +130,7 @@ const COLLECTION = {
 2025-2026;Ligue 1;Paris SG – Olympique de Marseille;;Ligue 1 + · 2,69 Go
 `,
   f1: `
-1993-04-11;Championnat du monde 1993;Grand Prix d'Europe (Donington);Vainqueur : Senna
-1996-05-19;Championnat du monde 1996;Grand Prix de Monaco;Vainqueur : Panis
-2008-11-02;Championnat du monde 2008;Grand Prix du Brésil;Vainqueur : Massa
-2011-06-12;Championnat du monde 2011;Grand Prix du Canada;Vainqueur : Button
-2020-09-06;Championnat du monde 2020;Grand Prix d'Italie;Vainqueur : Gasly
-2021-12-12;Championnat du monde 2021;Grand Prix d'Abou Dabi;Vainqueur : Verstappen
 `,
   baseball: `
-2001-11-04;World Series, match 7;Arizona Diamondbacks – New York Yankees;3-2
-2004-10-27;World Series, match 4;St. Louis Cardinals – Boston Red Sox;0-3
-2016-11-02;World Series, match 7;Cleveland Indians – Chicago Cubs;7-8
-2024-10-25;World Series, match 1;Los Angeles Dodgers – New York Yankees;6-3
 `,
 };
