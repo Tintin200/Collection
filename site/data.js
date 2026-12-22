@@ -127,6 +127,7 @@ const COLLECTION = {
 2024-2025;La Liga;Real Madrid – FC Barcelone;;DAZN La Liga · 6,11 Go
 2024-2025;Copa del Rey;Fc Barcelone – Real Madrid;;La 1 · 3,32 Go
 2010-2011;Ligue des Champions;FC Barcelone – Real Madrid;;TF1 · 862 Mo
+2025-2026;Ligue 1;Paris SG – Olympique de Marseille;;Ligue 1 + · 2,69 Go
 `,
   f1: `
 1993-04-11;Championnat du monde 1993;Grand Prix d'Europe (Donington);Vainqueur : Senna
