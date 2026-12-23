@@ -89,6 +89,21 @@ assert.ok(fs.existsSync(path.join(root, 'site/logos/coupe-test.png')));
 for (const bad of [{ competition: 'Coupe Test 2028' }, { competition: 'Ligue 1' }, { competition: 'Autre Coupe', logo: 'aGVsbG8=' }]) {
   assert.throws(() => addMatch(root, { ...entry, logo: png, ...bad }), /logo|Logo/);
 }
+// Recherche automatique du logo, avec une fausse API Wikipédia (aucun accès réseau).
+const { findLogo } = require('./logo-auto.js');
+const pngBytes = Buffer.from('89504e470d0a1a0a00', 'hex');
+const fakeWiki = pages => async url => String(url).includes('upload.wikimedia.org')
+  ? { ok: true, arrayBuffer: async () => pngBytes }
+  : { ok: true, json: async () => ({ query: { pages } }) };
+const thumb = (pageimage, source = 'https://upload.wikimedia.org/x/500px-x.svg.png') => ({ 1: { title: 'Bundesliga', pageimage, thumbnail: { source } } });
+(async () => {
+  assert.strictEqual((await findLogo('Bundesliga', { fetcher: fakeWiki(thumb('Bundesliga_logo.svg')) })).title, 'Bundesliga');
+  assert.strictEqual(await findLogo('Bundesliga', { fetcher: fakeWiki(thumb('Stade_photo.jpg')) }), null, 'une photo n’est pas un logo');
+  assert.strictEqual(await findLogo('Bundesliga', { fetcher: fakeWiki(thumb('Logo.svg', 'https://evil.example/x.png')) }), null, 'hôte inattendu');
+  assert.strictEqual(await findLogo('Bundesliga', { fetcher: async () => { throw new Error('hors ligne'); } }), null);
+  assert.strictEqual(await findLogo('Bundesliga', { fetcher: async () => ({ ok: false }) }), null);
+})().catch(error => { console.error(error); process.exit(1); });
+
 fs.rmSync(root, { recursive: true, force: true });
 
 // Publication GitHub, avec une fausse API : rien ne sort sur le réseau.

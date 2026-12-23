@@ -117,17 +117,40 @@ async function send(form, kind, fields) {
     }
     const body = { ...fields, images };
     const logo = form.elements.logo?.files[0];
+    let found = null;
     if (logo) body.logo = await toBase64(logo);
-    let result;
-    if (local) {
+    else if (kind === 'match' && !hasLogo(fields.competition, fields.date)) {
+      // Compétition sans logo : on le cherche nous-mêmes, sans bloquer l'ajout si rien n'est trouvé.
+      message.textContent = 'Recherche du logo…';
+      found = await findLogo(familyOf(fields.competition));
+      if (found) body.logo = found.base64;
+    }
+    const save = async () => {
+      if (!local) return publish(config, kind, body);
       const response = await fetch(`/api/${kind}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Enregistrement refusé.');
-    } else {
-      result = await publish(config, kind, body);
+      const answer = await response.json();
+      if (!response.ok) throw new Error(answer.error || 'Enregistrement refusé.');
+      return answer;
+    };
+    let result;
+    try {
+      result = await save();
+    } catch (error) {
+      // Un logo trouvé automatiquement ne doit jamais empêcher d'enregistrer la rencontre.
+      if (!found || !/logo/i.test(error.message)) throw error;
+      delete body.logo;
+      found = null;
+      result = await save();
     }
     message.textContent = local ? 'Enregistré. ' : 'Enregistré. En ligne dans une à deux minutes. ';
     message.append(Object.assign(document.createElement('a'), { href: `index.html#/match/${result.id}`, textContent: 'Voir la fiche ↗' }));
+    if (found) {
+      // Aperçu pour repérer tout de suite un mauvais logo (à remplacer par le champ « Logo »).
+      message.append(document.createElement('br'), `Logo ajouté (source : article « ${found.title} »). Ce n’est pas le bon ? Remplacez le fichier dans site/logos/.`,
+        document.createElement('br'), Object.assign(document.createElement('img'), { src: `data:image/png;base64,${found.base64}`, alt: 'Logo ajouté', className: 'logo-preview' }));
+    } else if (kind === 'match' && !body.logo && !hasLogo(fields.competition, fields.date)) {
+      message.append(document.createElement('br'), 'Aucun logo trouvé automatiquement : ajoutez-le avec le champ « Logo ».');
+    }
     // La saisie reste en cas d'erreur ; elle n'est vidée qu'après réussite.
     // La nouvelle compétition est proposée tout de suite, sans recharger la page.
     if (fields.competition && ![...$('#competitions').options].some(o => o.value === fields.competition)) $('#competitions').append(option(fields.competition));

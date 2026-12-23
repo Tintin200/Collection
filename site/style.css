@@ -142,6 +142,7 @@ output { font-size: 2rem; }
 #stats dt { font-size: .8rem; color: var(--soft); }
 #stats dd { margin: 0; font-size: 2.2rem; }
 #message { font-size: 1.1rem; } #message a { text-decoration: underline; }
+.logo-preview { max-width: 12rem; max-height: 8rem; background: #fff; border-radius: 4px; padding: .5rem; margin-top: .5rem; }
 #login-message { color: var(--orange); }
 [hidden] { display: none !important; }
 
