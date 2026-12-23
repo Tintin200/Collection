@@ -59,21 +59,15 @@ for (const i of items) {
 }
 $('#matches').append(...[...labels.keys()].map(option));
 
-// Le champ logo n'apparaît que pour une compétition (ou édition) sans logo, avec les mêmes règles que le site.
+// La compétition (ou l'édition) a-t-elle déjà un logo ? Mêmes règles que le site.
 const hasLogo = (competition, date) => {
   const probe = parseCollection({ x: `${date};${competition};x` }).items[0];
   const family = slug(familyOf(competition));
   return Boolean(LOGOS[family] || (probe && LOGOS[`${family}-${slug(probe.edition)}`]));
 };
-function toggleLogo() {
-  const { competition, date } = $('#add').elements;
-  $('#add .logo').hidden = !competition.value.trim() || hasLogo(competition.value.trim(), date.value.trim());
-}
-$('#add').elements.competition.addEventListener('input', toggleLogo);
-$('#add').elements.date.addEventListener('input', toggleLogo);
 
 // Le formulaire de modification reprend les champs de l'ajout, sans les captures.
-for (const field of $('#add').querySelectorAll(':scope > label:not(.logo)')) $('#edit > button').before(field.cloneNode(true));
+for (const field of $('#add').querySelectorAll(':scope > label')) $('#edit > button').before(field.cloneNode(true));
 $('#edit').elements.match.oninput = e => {
   const item = items.find(i => i.id === labels.get(e.target.value));
   if (!item) return;
@@ -116,10 +110,8 @@ async function send(form, kind, fields) {
       if (file) images[n] = await toBase64(file);
     }
     const body = { ...fields, images };
-    const logo = form.elements.logo?.files[0];
     let found = null;
-    if (logo) body.logo = await toBase64(logo);
-    else if (kind === 'match' && !hasLogo(fields.competition, fields.date)) {
+    if (kind === 'match' && !hasLogo(fields.competition, fields.date)) {
       // Compétition sans logo : on le cherche nous-mêmes, sans bloquer l'ajout si rien n'est trouvé.
       message.textContent = 'Recherche du logo…';
       found = await findLogo(familyOf(fields.competition));
@@ -145,11 +137,11 @@ async function send(form, kind, fields) {
     message.textContent = local ? 'Enregistré. ' : 'Enregistré. En ligne dans une à deux minutes. ';
     message.append(Object.assign(document.createElement('a'), { href: `index.html#/match/${result.id}`, textContent: 'Voir la fiche ↗' }));
     if (found) {
-      // Aperçu pour repérer tout de suite un mauvais logo (à remplacer par le champ « Logo »).
+      // Aperçu pour repérer tout de suite un mauvais logo.
       message.append(document.createElement('br'), `Logo ajouté (source : article « ${found.title} »). Ce n’est pas le bon ? Remplacez le fichier dans site/logos/.`,
         document.createElement('br'), Object.assign(document.createElement('img'), { src: `data:image/png;base64,${found.base64}`, alt: 'Logo ajouté', className: 'logo-preview' }));
     } else if (kind === 'match' && !body.logo && !hasLogo(fields.competition, fields.date)) {
-      message.append(document.createElement('br'), 'Aucun logo trouvé automatiquement : ajoutez-le avec le champ « Logo ».');
+      message.append(document.createElement('br'), 'Aucun logo trouvé pour cette compétition : le dessin du sport sera affiché.');
     }
     // La saisie reste en cas d'erreur ; elle n'est vidée qu'après réussite.
     // La nouvelle compétition est proposée tout de suite, sans recharger la page.
@@ -157,7 +149,6 @@ async function send(form, kind, fields) {
     if (body.logo) LOGOS[slug(familyOf(fields.competition))] = 'envoyé';
     if (kind === 'edit') form.reset();
     else for (const input of form.querySelectorAll('input')) if (!['competition', 'date', 'channel'].includes(input.name)) input.value = '';
-    toggleLogo();
   } catch (error) {
     message.textContent = error.message;
   } finally {
@@ -168,7 +159,7 @@ async function send(form, kind, fields) {
 
 $('#add').onsubmit = e => {
   e.preventDefault();
-  const fields = Object.fromEntries([...new FormData(e.target)].filter(([name]) => !name.startsWith('shot') && name !== 'logo'));
+  const fields = Object.fromEntries([...new FormData(e.target)].filter(([name]) => !name.startsWith('shot')));
   send(e.target, 'match', fields);
 };
 $('#edit').onsubmit = e => {

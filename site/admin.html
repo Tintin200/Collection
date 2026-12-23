@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <!-- La clé GitHub vit dans ce navigateur : seuls les scripts du site s'exécutent ici. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com https://fr.wikipedia.org https://en.wikipedia.org https://upload.wikimedia.org; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com https://fr.wikipedia.org https://en.wikipedia.org https://upload.wikimedia.org https://thumb.wikimedia.org; base-uri 'none'; form-action 'none'">
   <title>Tableau de bord — Les Archives du direct</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;800&display=swap">
   <link rel="stylesheet" href="style.css">
@@ -37,7 +37,6 @@
       <label>Taille <span class="size"><input name="size" inputmode="decimal" placeholder="2,74" pattern="\d+([.,]\d+)?"><select name="unit" aria-label="Unité"><option>Go</option><option>Mo</option></select></span></label>
       <label>Résultat <input name="result" placeholder="facultatif"></label>
       <label class="wide">Remarques <input name="remark" placeholder="Multi-Langue, mi-temps manquante…"></label>
-      <label class="wide logo" hidden>Logo de la compétition : cherché automatiquement, à fournir seulement pour le remplacer <input name="logo" type="file" accept="image/jpeg,image/png,image/webp"></label>
       <fieldset class="wide"><legend>Captures (facultatives)</legend></fieldset>
       <button class="pill dark" type="submit">Ajouter la rencontre</button>
     </form>

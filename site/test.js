@@ -92,12 +92,13 @@ for (const bad of [{ competition: 'Coupe Test 2028' }, { competition: 'Ligue 1' 
 // Recherche automatique du logo, avec une fausse API Wikipédia (aucun accès réseau).
 const { findLogo } = require('./logo-auto.js');
 const pngBytes = Buffer.from('89504e470d0a1a0a00', 'hex');
-const fakeWiki = pages => async url => String(url).includes('upload.wikimedia.org')
+const fakeWiki = pages => async url => /(upload|thumb)\.wikimedia\.org/.test(url)
   ? { ok: true, arrayBuffer: async () => pngBytes }
   : { ok: true, json: async () => ({ query: { pages } }) };
 const thumb = (pageimage, source = 'https://upload.wikimedia.org/x/500px-x.svg.png') => ({ 1: { title: 'Bundesliga', pageimage, thumbnail: { source } } });
 (async () => {
   assert.strictEqual((await findLogo('Bundesliga', { fetcher: fakeWiki(thumb('Bundesliga_logo.svg')) })).title, 'Bundesliga');
+  assert.ok(await findLogo('Bundesliga', { fetcher: fakeWiki(thumb('Logo.svg', 'https://thumb.wikimedia.org/x.png')) }), 'adresse actuelle des vignettes');
   assert.strictEqual(await findLogo('Bundesliga', { fetcher: fakeWiki(thumb('Stade_photo.jpg')) }), null, 'une photo n’est pas un logo');
   assert.strictEqual(await findLogo('Bundesliga', { fetcher: fakeWiki(thumb('Logo.svg', 'https://evil.example/x.png')) }), null, 'hôte inattendu');
   assert.strictEqual(await findLogo('Bundesliga', { fetcher: async () => { throw new Error('hors ligne'); } }), null);

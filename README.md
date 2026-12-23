@@ -32,7 +32,7 @@ Le site n'a pas de base de données : toute la collection tient dans `site/data.
 | Section | Ce qu'elle fait |
 |---|---|
 | Ajouter une rencontre | Sport, compétition, date ou saison, affiche, chaîne, taille, résultat, remarques, et jusqu'à 4 captures. |
-| Logo de la compétition | Champ proposé seulement quand la compétition n'a pas encore de logo. Le logo sert ensuite à tous ses matchs. |
+| Logo de la compétition | Rien à faire : à l'ajout d'un match, si la compétition n'a pas de logo, il est cherché sur Wikipédia et sert ensuite à tous ses matchs. |
 | Modifier une rencontre | Je choisis un match : ses informations se remplissent, je corrige et j'enregistre. Si la date ou l'affiche change, ses captures sont déplacées avec lui. |
 | Ajouter des captures | Remplace les captures d'un match existant. |
 
@@ -86,7 +86,7 @@ Pour vérifier : chaque enregistrement fait depuis le tableau de bord doit faire
 - Mise en ligne du dépôt sur GitHub, sans aucune mention d'assistant dans les commits.
 - Vercel relié au bon dépôt : les ajouts faits en ligne se publient tout seuls.
 - Tableau de bord : modification d'un match existant, avec déplacement de ses captures.
-- Tableau de bord : logo proposé pour chaque nouvelle compétition, affiché automatiquement sur le site.
+- Tableau de bord : logo cherché tout seul pour chaque nouvelle compétition, affiché automatiquement sur le site.
 - Tests ajoutés pour la modification, les logos et la publication sur GitHub (`node site/test.js`).
 
 ## À faire

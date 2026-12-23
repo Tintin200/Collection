@@ -1,6 +1,7 @@
 // Cherche le logo d'une compétition sur Wikipédia (français, puis anglais) : seulement le premier résultat de la
 // recherche, et seulement si son image s'appelle comme un logo. Renvoie { base64, title }, ou null si rien de sûr.
 const LOGO_NAME = /logo|emblem|wordmark|embl[eè]me|\.svg$/i;
+const LOGO_HOST = /^https:\/\/(upload|thumb)\.wikimedia\.org\//; // à garder identique à la CSP de admin.html
 const LOGO_MAX_BYTES = 2 * 1024 * 1024;
 
 async function findLogo(name, { fetcher = fetch, languages = ['fr', 'en'] } = {}) {
@@ -13,7 +14,7 @@ async function findLogo(name, { fetcher = fetch, languages = ['fr', 'en'] } = {}
       const answer = await fetcher(`https://${lang}.wikipedia.org/w/api.php?${query}`, { signal: AbortSignal.timeout(8000) });
       if (!answer.ok) continue;
       const page = Object.values((await answer.json()).query?.pages ?? {})[0];
-      if (!page?.thumbnail || !LOGO_NAME.test(page.pageimage) || !page.thumbnail.source.startsWith('https://upload.wikimedia.org/')) continue;
+      if (!page?.thumbnail || !LOGO_NAME.test(page.pageimage) || !LOGO_HOST.test(page.thumbnail.source)) continue;
       const image = await fetcher(page.thumbnail.source, { signal: AbortSignal.timeout(8000) });
       if (!image.ok) continue;
       const bytes = new Uint8Array(await image.arrayBuffer());
