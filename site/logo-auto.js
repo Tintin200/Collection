@@ -1,6 +1,8 @@
-// Cherche le logo d'une compétition sur Wikipédia (français, puis anglais) : seulement le premier résultat de la
-// recherche, et seulement si son image s'appelle comme un logo. Renvoie { base64, title }, ou null si rien de sûr.
+// Cherche le logo d'une compétition sur Wikipédia (français, puis anglais) : seulement le premier article de la
+// recherche (hors pages d'homonymie), et seulement si son image ressemble à un logo. Renvoie { base64, title }, ou null si rien de sûr.
 const LOGO_NAME = /logo|emblem|wordmark|embl[eè]me|\.svg$/i;
+// Les logos protégés sont hébergés par le Wikipédia de la langue ; les photos libres viennent de Commons.
+const isLogo = page => LOGO_NAME.test(page.pageimage) || (/\.png$/i.test(page.pageimage) && !page.thumbnail.source.includes('/wikipedia/commons/'));
 const LOGO_HOST = /^https:\/\/(upload|thumb)\.wikimedia\.org\//; // à garder identique à la CSP de admin.html
 const LOGO_MAX_BYTES = 2 * 1024 * 1024;
 
@@ -8,13 +10,13 @@ async function findLogo(name, { fetcher = fetch, languages = ['fr', 'en'] } = {}
   for (const lang of languages) {
     try {
       const query = new URLSearchParams({
-        action: 'query', format: 'json', origin: '*', generator: 'search', gsrsearch: name, gsrlimit: '1',
-        prop: 'pageimages', piprop: 'thumbnail|name', pithumbsize: '500', pilicense: 'any',
+        action: 'query', format: 'json', origin: '*', generator: 'search', gsrsearch: name, gsrlimit: '5',
+        prop: 'pageimages|pageprops', ppprop: 'disambiguation', piprop: 'thumbnail|name', pithumbsize: '500', pilicense: 'any',
       });
       const answer = await fetcher(`https://${lang}.wikipedia.org/w/api.php?${query}`, { signal: AbortSignal.timeout(8000) });
       if (!answer.ok) continue;
-      const page = Object.values((await answer.json()).query?.pages ?? {})[0];
-      if (!page?.thumbnail || !LOGO_NAME.test(page.pageimage) || !LOGO_HOST.test(page.thumbnail.source)) continue;
+      const page = Object.values((await answer.json()).query?.pages ?? {}).sort((a, b) => a.index - b.index).find(p => !p.pageprops);
+      if (!page?.thumbnail || !isLogo(page) || !LOGO_HOST.test(page.thumbnail.source)) continue;
       const image = await fetcher(page.thumbnail.source, { signal: AbortSignal.timeout(8000) });
       if (!image.ok) continue;
       const bytes = new Uint8Array(await image.arrayBuffer());

@@ -32,5 +32,6 @@ const LOGOS = {
   "world-series-2001": "world-series-2001.png",
   "world-series-2004": "world-series-2004.png",
   "world-series-2024": "world-series-2024.png",
-  "euro": "euro-2024.png"
+  "euro": "euro-2024.png",
+  "supercoupe-d-europe": "supercoupe-d-europe.png"
 };

@@ -99,6 +99,14 @@ const thumb = (pageimage, source = 'https://upload.wikimedia.org/x/500px-x.svg.p
 (async () => {
   assert.strictEqual((await findLogo('Bundesliga', { fetcher: fakeWiki(thumb('Bundesliga_logo.svg')) })).title, 'Bundesliga');
   assert.ok(await findLogo('Bundesliga', { fetcher: fakeWiki(thumb('Logo.svg', 'https://thumb.wikimedia.org/x.png')) }), 'adresse actuelle des vignettes');
+  // Cas réel « Supercoupe d'Europe » : page d'homonymie en tête, puis un logo dont le nom ne contient pas « logo ».
+  const superCup = host => ({
+    7: { index: 3, title: 'Autre', pageimage: 'Autre_logo.svg', thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/fr/a.png' } },
+    8: { index: 2, title: 'Supercoupe de l’UEFA', pageimage: 'UEFA_Super_Cup_2013.png', thumbnail: { source: `https://upload.wikimedia.org/wikipedia/${host}/b.png` } },
+    9: { index: 1, title: 'Supercoupe d’Europe', pageprops: { disambiguation: '' } },
+  });
+  assert.strictEqual((await findLogo('Supercoupe d’Europe', { fetcher: fakeWiki(superCup('fr')) })).title, 'Supercoupe de l’UEFA');
+  assert.strictEqual(await findLogo('Supercoupe d’Europe', { fetcher: fakeWiki(superCup('commons')) }), null, 'photo PNG de Commons');
   assert.strictEqual(await findLogo('Bundesliga', { fetcher: fakeWiki(thumb('Stade_photo.jpg')) }), null, 'une photo n’est pas un logo');
   assert.strictEqual(await findLogo('Bundesliga', { fetcher: fakeWiki(thumb('Logo.svg', 'https://evil.example/x.png')) }), null, 'hôte inattendu');
   assert.strictEqual(await findLogo('Bundesliga', { fetcher: async () => { throw new Error('hors ligne'); } }), null);
