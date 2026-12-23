@@ -129,7 +129,7 @@ const COLLECTION = {
 2010-2011;Ligue des Champions;FC Barcelone – Real Madrid;;TF1 · 862 Mo
 2025-2026;Ligue 1;Paris SG – Olympique de Marseille;;Ligue 1 + · 2,69 Go
 2010;Friendly;USA – Brésil;;ESPN · 3,07 Go
-2025-2026;Supercoupe d'Europe;Paris Saint Germain – Tottenham Hotspur;;Canal + Foot · 5,67 Go
+2025-2026;Supercoupe de l'UEFA;Paris Saint Germain – Tottenham Hotspur;;Canal + Foot · 5,67 Go
 `,
   f1: `
 `,
