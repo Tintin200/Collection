@@ -1,7 +1,7 @@
 // node test.js — vérifie aussi que toutes les lignes de data.js sont valides.
 const assert = require('assert');
 const fs = require('fs');
-const { parseCollection, normalize } = require('./parse.js');
+const { parseCollection, normalize, slug } = require('./parse.js');
 const { readBlocks } = require('./ajout.js');
 
 const r = parseCollection({ f1: '2000-01-02;C;A;R\n\n2001-02-30;C;A\nabc;C;A\n2002-01-01;C;B;R;n1;n2' });
@@ -29,12 +29,14 @@ assert.strictEqual(i18n.trCompetition('Coupe du Monde 2014'), 'World Cup 2014');
 assert.strictEqual(i18n.trCompetition('World Series, match 7'), 'World Series, game 7');
 assert.strictEqual(i18n.trNote('TF1 · 1,21 Go'), 'TF1 · 1.21 GB');
 assert.strictEqual(i18n.trResult('Vainqueur : Senna'), 'Winner: Senna');
+assert.strictEqual(i18n.trResult('2-1 a.p.'), '2-1 aet');
 i18n.setLanguage('xx');
 assert.strictEqual(i18n.trTitle('Brésil'), 'Brésil');
 // Liste ce qui reste non traduit : à relire après un ajout dans data.js.
 const left = new Set(parseCollection(data).items.flatMap(x => x.title.split(' – ')).filter(x => !i18n.WORDS[x]));
 console.log('Noms gardés tels quels :', [...left].sort().join(', '));
 const LOGOS = new Function(fs.readFileSync(__dirname + '/logos.js', 'utf8') + ';return LOGOS')();
+for (const i of parseCollection(data).items) assert.ok(LOGOS[`${slug(i.family)}-${slug(i.edition)}`] || LOGOS[slug(i.family)], `Logo manquant : ${i.competition}`);
 for (const file of Object.values(LOGOS)) assert.ok(fs.existsSync(`${__dirname}/logos/${file}`), file);
 
 // Édition et ajout depuis le tableau de bord, sur une copie temporaire.

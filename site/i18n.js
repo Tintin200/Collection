@@ -64,6 +64,12 @@ const WORDS = {
   'Suède': ['Sweden', 'Suecia'], 'Syria': ['Syria', 'Siria'], 'Syrie': ['Syria', 'Siria'], 'Sénégal': ['Senegal', 'Senegal'], 'Tunisia': ['Tunisia', 'Túnez'], 'Turquie': ['Turkey', 'Turquía'],
   'FC Barcelone': ['FC Barcelona', 'FC Barcelona'], 'Fc Barcelone': ['FC Barcelona', 'FC Barcelona'], 'Atletico de Madrid': ['Atletico Madrid', 'Atlético de Madrid'],
   'Ukraine': ['Ukraine', 'Ucrania'], 'Gérone': ['Girona', 'Girona'], 'Qatar': ['Qatar', 'Catar'],
+  'Finlande': ['Finland', 'Finlandia'], 'Hongrie': ['Hungary', 'Hungría'], 'Islande': ['Iceland', 'Islandia'], 'Zambie': ['Zambia', 'Zambia'],
+  'AEK Athènes': ['AEK Athens', 'AEK Atenas'], 'APOEL Nicosie': ['APOEL Nicosia', 'APOEL Nicosia'], 'Bologne': ['Bologna', 'Bolonia'], 'Parme': ['Parma', 'Parma'], 'Rapid Vienne': ['Rapid Vienna', 'Rapid de Viena'],
+  'Steaua Bucarest': ['Steaua Bucharest', 'Steaua de Bucarest'], 'Valence': ['Valencia', 'Valencia'], 'Vérone': ['Verona', 'Verona'],
+  'Multiplex (37e journée)': ['Multi-match broadcast (matchday 37)', 'Multipartido (jornada 37)'], 'Multiplex (1re journée)': ['Multi-match broadcast (matchday 1)', 'Multipartido (jornada 1)'],
+  'Coupe d\'Afrique des Nations': ['Africa Cup of Nations', 'Copa África'], 'Euro Féminin': ['Women\'s Euro', 'Eurocopa Femenina'], 'Ligue des Champions Féminine': ['Women\'s Champions League', 'Liga de Campeones Femenina'],
+  'Coupe UEFA': ['UEFA Cup', 'Copa de la UEFA'], 'Coupe des Coupes': ['Cup Winners\' Cup', 'Recopa de Europa'],
   'Cérémonie d\'Ouverture': ['Opening Ceremony', 'Ceremonia inaugural'],
   'Coupe du Monde': ['World Cup', 'Mundial'], 'Euro': ['Euro', 'Eurocopa'], 'Ligue des Champions': ['Champions League', 'Liga de Campeones'],
   'Europa League': ['Europa League', 'Liga Europa'], 'Europa Conference League': ['Europa Conference League', 'Liga Conferencia'], 'Friendly': ['Friendly', 'Amistoso'], 'Arab Cup': ['Arab Cup', 'Copa Árabe'],
@@ -77,6 +83,8 @@ const WORDS = {
   'Commence à la 25ème Minutes': ['Starts at the 25th minute', 'Empieza en el minuto 25'], 'Manque la deuxième mi-temps': ['Second half missing', 'Falta la segunda parte'],
   'Manque les 10 dernières minutes': ['Last 10 minutes missing', 'Faltan los últimos 10 minutos'], 'Manque les 20 dernières minutes': ['Last 20 minutes missing', 'Faltan los últimos 20 minutos'],
   'Manque les Prolongations + Penalty': ['Extra time and penalties missing', 'Faltan la prórroga y los penaltis'],
+  'Manque la première mi-temps': ['First half missing', 'Falta la primera parte'], 'Coupe des Clubs Champions': ['European Cup', 'Copa de Europa'],
+  'Rediffusion coupée en première mi-temps': ['Rerun, cut off in the first half', 'Redifusión cortada en la primera parte'],
   'Quelques Glitchs sur l\'Enregistrement': ['A few glitches in the recording', 'Algunos fallos en la grabación'], 'Beaucoup de Glitchs sur l\'Enregistrement': ['Many glitches in the recording', 'Muchos fallos en la grabación'],
 };
 const word = text => lang !== 'fr' && Object.hasOwn(WORDS, text) ? WORDS[text][lang === 'en' ? 0 : 1] : text;
@@ -92,6 +100,6 @@ const trNote = note => note.split(' · ').map(part => {
   return `${lang === 'en' ? size[1].replace(',', '.') : size[1]} ${size[2] === 'Go' ? 'GB' : 'MB'}`;
 }).join(' · ');
 const trResult = result => lang === 'fr' ? result
-  : result.replace(/^Vainqueur : /, lang === 'en' ? 'Winner: ' : 'Ganador: ').replace('t.a.b.', lang === 'en' ? 'pens' : 'pen.');
+  : result.replace(/^Vainqueur : /, lang === 'en' ? 'Winner: ' : 'Ganador: ').replace('t.a.b.', lang === 'en' ? 'pens' : 'pen.').replace('a.p.', lang === 'en' ? 'aet' : 'pró.');
 
 if (typeof module !== 'undefined') module.exports = { UI, WORDS, setLanguage, trTitle, trCompetition, trNote, trResult };

@@ -34,5 +34,18 @@ const LOGOS = {
   "world-series-2024": "world-series-2024.png",
   "euro": "euro-2024.png",
   "supercoupe-d-europe": "supercoupe-d-europe.png",
-  "uefa-supercup": "supercoupe-d-europe.png"
+  "uefa-supercup": "supercoupe-d-europe.png",
+  "bundesliga": "bundesliga.png",
+  "caf-confederation-cup": "caf-confederation-cup.png",
+  "coupe-d-afrique-des-nations-2025": "coupe-d-afrique-des-nations-2025.png",
+  "coupe-d-afrique-des-nations": "coupe-d-afrique-des-nations.png",
+  "coupe-de-france": "coupe-de-france.png",
+  "coupe-de-la-ligue": "coupe-de-la-ligue.png",
+  "coupe-des-coupes": "coupe-des-coupes.png",
+  "coupe-du-monde-1990": "coupe-du-monde-1990.png",
+  "coupe-uefa": "coupe-uefa.png",
+  "euro-feminin": "euro-feminin.png",
+  "friendly": "friendly.png",
+  "liga-profesional-argentina": "liga-profesional-argentina.png",
+  "ligue-des-champions-feminine": "ligue-des-champions-feminine.png"
 };

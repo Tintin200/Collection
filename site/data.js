@@ -130,6 +130,118 @@ const COLLECTION = {
 2025-2026;Ligue 1;Paris SG – Olympique de Marseille;;Ligue 1 + · 2,69 Go
 2010;Friendly;USA – Brésil;;ESPN · 3,07 Go
 2025-2026;UEFA Supercup;Paris Saint Germain – Tottenham Hotspur;;Canal + Foot · 5,67 Go
+1990;Coupe du Monde 1990;Brésil – Argentine;0-1;963 Mo
+2010;Coupe du Monde 2010;Pays Bas – Espagne;0-1 a.p.;Al Jazeera · 1,31 Go
+2014;Coupe du Monde 2014;Equateur – France;0-0;SATFEED · 6,22 Go
+2018;Coupe du Monde 2018;Portugal – Espagne;3-3;3,65 Go
+2018;Coupe du Monde 2018;France – Argentine;4-3;2,2 Go · Manque la deuxième mi-temps
+2018;Coupe du Monde 2018;France – Croatie;4-2;12,5 Go
+2004;Euro 2004;France – Angleterre;2-1;243 Mo
+2008;Euro 2008;République Tchèque – Portugal;1-3;3,14 Go
+2012;Euro 2012;Portugal – Espagne;0-0 (2-4 t.a.b.);Bein Sports · 1,37 Go · Rediffusion coupée en première mi-temps
+2024;Euro 2024;Hongrie – Suisse;1-3;3,32 Go
+2024;Euro 2024;Géorgie – République Tchèque;1-1;2,14 Go
+2025;Euro Féminin 2025;Islande – Finlande;0-1;France 4 · 3,69 Go
+2025;Euro Féminin 2025;Belgique – Italie;0-1;France 4 · 3,84 Go
+2025;Euro Féminin 2025;Danemark – Suède;0-1;France 4 · 3,82 Go
+2025;Coupe d'Afrique des Nations 2025;Maroc – Zambie;3-0;SATFEED · 25,2 Go
+2025;Arab Cup;Comores – Arabie Saoudite;1-3;4,07 Go
+2025;Arab Cup;Koweit – Jordanie;1-3;3,91 Go
+2025;Arab Cup;Bahrein – Algérie;1-5;4,09 Go
+2025;Arab Cup;Soudan – Irak;0-2;3,77 Go
+2026-2027;UEFA Supercup;Paris Saint Germain – Aston Villa;2-1;1,59 Go
+1989-1990;Ligue des Champions;AC Milan – Benfica;1-0;876 Mo · Coupe des Clubs Champions
+1994-1995;Ligue des Champions;Paris Saint Germain – Bayern Munich;2-0;386 Mo
+1994-1995;Ligue des Champions;Bayern Munich – Paris Saint Germain;0-1;775 Mo
+1994-1995;Ligue des Champions;AC Milan – Paris Saint Germain;2-0;2,82 Go
+1997-1998;Ligue des Champions;Steaua Bucarest – Paris Saint Germain;3-0;2,08 Go
+1997-1998;Ligue des Champions;Bayern Munich – Paris Saint Germain;5-1;2,65 Go
+1998-1999;Ligue des Champions;Manchester United – Bayern Munich;2-1;1,08 Go
+1999-2000;Ligue des Champions;Real Madrid – Valence;3-0;2,17 Go
+2000-2001;Ligue des Champions;Rosenborg – Paris Saint Germain;3-1;2 Go
+2000-2001;Ligue des Champions;Paris Saint Germain – Rosenborg;7-2;2,72 Go
+2000-2001;Ligue des Champions;AC Milan – Paris Saint Germain;1-1;686 Mo
+2006-2007;Ligue des Champions;AC Milan – Manchester United;3-0;621 Mo
+2007-2008;Ligue des Champions;AS Roma – Manchester United;0-2;337 Mo
+2007-2008;Ligue des Champions;FC Barcelone – Manchester United;0-0;2,23 Go
+2008-2009;Ligue des Champions;Real Madrid – Juventus;0-2;561 Mo
+2009-2010;Ligue des Champions;Chelsea – Inter Milan;0-1;313 Mo
+2011-2012;Ligue des Champions;Chelsea – FC Barcelone;1-0;352 Mo
+2014-2015;Ligue des Champions;Juventus – Real Madrid;2-1;6,64 Go
+2015-2016;Ligue des Champions;Real Madrid – Atletico de Madrid;1-1 (5-3 t.a.b.);2,7 Go
+2021-2022;Ligue des Champions;Liverpool – Real Madrid;0-1;4,38 Go
+2025-2026;Ligue des Champions;FC Barcelone – Paris Saint Germain;1-2;5,75 Go
+2025-2026;Ligue des Champions;Bayer Leverkusen – Paris Saint Germain;2-7;3,75 Go
+2025-2026;Ligue des Champions Féminine;Paris Saint Germain – Real Madrid;1-2;4,37 Go
+1992-1993;Coupe UEFA;Paris Saint Germain – Anderlecht;0-0;648 Mo
+1992-1993;Coupe UEFA;Paris Saint Germain – Juventus;0-1;714 Mo
+2001-2002;Coupe UEFA;Paris Saint Germain – Rapid Vienne;4-0;773 Mo
+2010-2011;Europa League;BATE Borisov – Paris Saint Germain;2-2;2,77 Go
+1993-1994;Coupe des Coupes;APOEL Nicosie – Paris Saint Germain;0-1;354 Mo
+1993-1994;Coupe des Coupes;Paris Saint Germain – APOEL Nicosie;2-0;628 Mo
+1995-1996;Coupe des Coupes;Celtic Glasgow – Paris Saint Germain;0-3;940 Mo
+1995-1996;Coupe des Coupes;Paris Saint Germain – Rapid Vienne;1-0;820 Mo
+1996-1997;Coupe des Coupes;Paris Saint Germain – AEK Athènes;0-0;326 Mo
+2024-2025;CAF Confederation Cup;Simba SC – RS Berkane;1-1;3,83 Go
+1994-1995;Coupe de France;Paris Saint Germain – Strasbourg;1-0;874 Mo
+2001-2002;Coupe de France;Paris Saint Germain – Lorient;0-1;803 Mo
+2002-2003;Coupe de France;Paris Saint Germain – Olympique de Marseille;2-1 a.p.;1,06 Go
+2003-2004;Coupe de France;Olympique de Marseille – Paris Saint Germain;1-2 a.p.;728 Mo
+2003-2004;Coupe de France;Nantes – Paris Saint Germain;1-1 (3-4 t.a.b.);3,28 Go
+2005-2006;Coupe de France;Olympique de Marseille – Paris Saint Germain;1-2;445 Mo
+2008-2009;Coupe de France;Rodez – Paris Saint Germain;3-1 a.p.;3,62 Go
+2015-2016;Coupe de France;Olympique de Marseille – Paris Saint Germain;2-4;3,34 Go
+2024-2025;Coupe de France;Paris Saint Germain – Reims;3-0;4,72 Go
+2025-2026;Coupe de France;Lens – Nice;3-1;4,97 Go
+2002-2003;Coupe de la Ligue;Paris Saint Germain – Nantes;2-3;647 Mo
+2004-2005;Coupe de la Ligue;Olympique de Marseille – Paris Saint Germain;2-3;2,07 Go
+1996-1997;Ligue 1;Paris Saint Germain – Strasbourg;2-1;976 Mo
+1998-1999;Ligue 1;Olympique Lyonnais – Paris Saint Germain;1-1;930 Mo
+1999-2000;Ligue 1;Olympique de Marseille – Paris Saint Germain;4-1;555 Mo
+2000-2001;Ligue 1;Saint-Étienne – Sedan;0-2;549 Mo
+2000-2001;Ligue 1;Sedan – Auxerre;1-0;554 Mo
+2001-2002;Ligue 1;Paris Saint Germain – Rennes;3-0;1,62 Go
+2001-2002;Ligue 1;Paris Saint Germain – Montpellier;0-0;3,15 Go
+2001-2002;Ligue 1;Paris Saint Germain – Bastia;1-0;Foot + · 720 Mo
+2001-2002;Ligue 1;Olympique de Marseille – Paris Saint Germain;1-0;765 Mo
+2001-2002;Ligue 1;Lille – Paris Saint Germain;1-0;2,22 Go
+2002-2003;Ligue 1;Paris Saint Germain – Olympique de Marseille;3-0;1,93 Go
+2002-2003;Ligue 1;Lens – Paris Saint Germain;3-2;764 Mo
+2002-2003;Ligue 1;Olympique de Marseille – Paris Saint Germain;0-3;2,54 Go
+2003-2004;Ligue 1;Olympique de Marseille – Paris Saint Germain;0-1;358 Mo
+2003-2004;Ligue 1;Paris Saint Germain – Olympique de Marseille;2-1;1,26 Go
+2006-2007;Ligue 1;Paris Saint Germain – AS Monaco;4-2;2,7 Go
+2008-2009;Ligue 1;Olympique de Marseille – Paris Saint Germain;2-4;2,67 Go
+2010-2011;Ligue 1;Multiplex (37e journée);;966 Mo
+2011-2012;Ligue 1;Multiplex (1re journée);;2,15 Go
+2011-2012;Ligue 1;Paris Saint Germain – Montpellier;2-2;792 Mo
+2011-2012;Ligue 1;Nancy – Paris Saint Germain;2-1;866 Mo
+2011-2012;Ligue 1;Lille – Paris Saint Germain;2-1;897 Mo
+2011-2012;La Liga;FC Barcelone – Real Madrid;1-2;2,87 Go
+2025-2026;La Liga;Getafe – Real Madrid;0-1;6,48 Go
+2023-2024;Bundesliga;Stuttgart – Bayern Munich;3-1;4,25 Go
+2008-2009;Premier League;Liverpool – Arsenal;4-4;2,94 Go
+2011-2012;Premier League;Manchester City – Queens Park Rangers;3-2;Sky Sports · 2,63 Go
+1999-2000;Serie A;Juventus – Reggina;1-1;Tele + · 512 Mo
+1999-2000;Serie A;Reggina – Fiorentina;2-2;Tele + · 503 Mo
+1999-2000;Serie A;Parme – Lazio;1-2;RAI · 369 Mo
+1999-2000;Serie A;Lazio – AC Milan;4-4;SportMania · 2,17 Go
+1999-2000;Serie A;Inter Milan – AC Milan;1-2;Tele + · 277 Mo
+1999-2000;Serie A;AS Roma – Lazio;4-1;Stream · 349 Mo
+1999-2000;Serie A;AC Milan – Reggina;2-2;Tele + · 587 Mo
+1999-2000;Serie A;Bari – Inter Milan;2-1;Tele + · 368 Mo
+1999-2000;Serie A;AC Milan – Juventus;2-0;SportMania · 2,28 Go
+1999-2000;Serie A;Inter Milan – Reggina;1-1;Tele + · 350 Mo
+1999-2000;Serie A;Vérone – Udinese;2-2;Tele + · 630 Mo
+1999-2000;Serie A;Bologne – Lazio;2-3;SportMania · 338 Mo
+1999-2000;Serie A;Lazio – Reggina;3-0;Stream · 629 Mo · Manque la première mi-temps
+2000-2001;Serie A;AS Roma – Parme;3-1;2,68 Go
+2004-2005;Serie A;AS Roma – Juventus;1-2;354 Mo
+2008-2009;Serie A;Juventus – AC Milan;4-2;244 Mo
+2026;Liga Profesional Argentina;Newell's Old Boys – San Lorenzo;0-0;794 Mo
+2026;Liga Profesional Argentina;River Plate – Boca Juniors;0-1;1,12 Go
+2026;Liga Profesional Argentina;Vélez Sarsfield – Newell's Old Boys;1-1;1,73 Go
+2026;Liga Profesional Argentina;Lanús – Independiente;1-3;1004 Mo
 `,
   f1: `
 `,
